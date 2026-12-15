@@ -21,10 +21,27 @@ function loadUser(){
 function saveUser(u){ try{ localStorage.setItem(LS_KEY, JSON.stringify(u)); }catch(e){} }
 
 /* ---------- screens ---------- */
+let popping = false;
+
+function pushState(st){ try{ history.pushState(st, ""); }catch(e){} }
+
 function show(id){
   ["s-login","s-pick","s-quiz","s-result"].forEach(s => $(s).hidden = (s !== id));
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  if(!popping) pushState({ s: id, i: idx });
 }
+
+function goState(st){
+  if(!st || st.s === "login"){ show("s-login"); }
+  else if(st.s === "pick"){ showPicker(); }
+  else if(st.s === "quiz"){ idx = Math.max(0, Math.min(st.i || 0, order.length - 1)); show("s-quiz"); render(); }
+  else if(st.s === "result"){ show("s-result"); }
+}
+
+window.addEventListener("popstate", (e) => {
+  popping = true;
+  try{ goState(e.state); } finally { popping = false; }
+});
 
 /* ---------- start ---------- */
 function shuffle(a){
@@ -42,22 +59,101 @@ function sectionCounts(){
   return c;
 }
 
+const GENERAL_SEC = "مصطلحات ومبيدات";
+const HIST_KEY = "weeds_quiz_hist_v1";
+
+function idxOf(pred){ return DATA.questions.map((q, i) => pred(q) ? i : -1).filter(i => i >= 0); }
+
 function showPicker(){
-  const counts = sectionCounts();
   const box = $("pickList"); box.innerHTML = "";
-  const mk = (label, sub, idx) => {
+  const mk = (label, sub, idx, cls) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "pickrow" + (idx === null ? " all" : "");
+    b.type = "button"; b.className = "pickrow" + (cls ? " " + cls : "");
     b.innerHTML = '<span class="pname">' + label + '</span><span class="pcount">' + sub + '</span>';
     b.addEventListener("click", () => startQuiz(idx));
     box.appendChild(b);
   };
-  mk("الامتحان كامل", arNum(DATA.questions.length) + " سؤال", null);
+  const all = DATA.questions.length;
+  const weeds = idxOf(q => q.sec !== GENERAL_SEC);
+  const gen = idxOf(q => q.sec === GENERAL_SEC);
+  mk("الامتحان كامل", arNum(all) + " سؤال", null, "all");
+  if(weeds.length) mk("كل الحشائش", arNum(weeds.length) + " سؤال", weeds);
+  if(gen.length) mk("المصطلحات والمبيدات", arNum(gen.length) + " سؤال", gen);
   (DATA.sections || []).forEach(name => {
-    const idx = DATA.questions.map((q, i) => q.sec === name ? i : -1).filter(i => i >= 0);
+    if(name === GENERAL_SEC) return;
+    const idx = idxOf(q => q.sec === name);
     if(idx.length) mk(name, arNum(idx.length) + " سؤال", idx);
   });
+  renderHist();
   show("s-pick");
+}
+
+/* ---------- history (per phone, this browser only) ---------- */
+function loadHist(){
+  try{ return JSON.parse(localStorage.getItem(HIST_KEY) || "{}") || {}; }catch(e){ return {}; }
+}
+function histFor(phone){
+  const h = loadHist();
+  return Array.isArray(h[phone]) ? h[phone] : [];
+}
+function saveAttempt(rec){
+  const h = loadHist();
+  const k = user.phone;
+  const list = Array.isArray(h[k]) ? h[k] : [];
+  list.push(rec);
+  h[k] = list.slice(-20);
+  try{ localStorage.setItem(HIST_KEY, JSON.stringify(h)); }catch(e){}
+}
+function renderHist(){
+  const wrap = $("histWrap"), box = $("histList");
+  const list = user.phone ? histFor(user.phone) : [];
+  box.innerHTML = "";
+  if(!list.length){ wrap.hidden = true; return; }
+  wrap.hidden = false;
+  list.slice().reverse().forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pickrow";
+    const when = a.t ? new Date(a.t).toLocaleDateString("en-GB") : "";
+    b.innerHTML = '<span class="pname">' + a.section + '</span><span class="pcount">' +
+      arNum(a.score) + " من " + arNum(a.total) + (when ? " · " + when : "") + '</span>';
+    b.addEventListener("click", () => showReview(a));
+    box.appendChild(b);
+  });
+}
+
+function renderWrongCards(missed, box){
+  box.innerHTML = "";
+  missed.forEach(x => {
+    const a = x.a;
+    const q = DATA.questions[a ? a.qi : order[x.k]];
+    const opts = q.type === "tf" ? ["صح","خطأ"] : q.options;
+    const div = document.createElement("div");
+    div.className = "wcard";
+    div.innerHTML =
+      '<div class="wq">' + q.q + '</div>' +
+      '<div class="row mine"><em>إجابتك:</em> ' + (a ? opts[a.chosen] : "ماتجاوبتش") + '</div>' +
+      '<div class="row right"><em>الصح:</em> ' + opts[q.a] + '</div>' +
+      '<div class="wnote">' + (q.note || "راجع ملزمة الدكتور") + '</div>';
+    box.appendChild(div);
+  });
+}
+
+function showReview(rec){
+  const total = rec.total;
+  const pct = Math.round(rec.score / total * 100);
+  $("pct").textContent = arNum(pct) + "%";
+  $("frac").textContent = arNum(rec.score) + " / " + arNum(total);
+  $("ring").style.setProperty("--p", pct);
+  $("verdict").innerHTML = "محاولة سابقة<small>" + (rec.t ? new Date(rec.t).toLocaleString("en-GB") : "") + "</small>";
+  $("secName").textContent = "القسم: " + rec.section;
+  $("earlyNote").hidden = true; $("earlyNote").textContent = "";
+  $("savedMsg").hidden = true; $("savedMsg").textContent = "";
+  const missed = (rec.wrong || []).map(w => ({ a: w.c >= 0 ? { qi: w.q, chosen: w.c, correct: false } : null, k: 0 }));
+  $("wrongWrap").hidden = missed.length === 0;
+  $("retryWrong").hidden = true;
+  renderWrongCards(missed, $("wrongCards"));
+  show("s-result");
+  posted = true;
 }
 
 function startQuiz(indices, keepName){
@@ -167,22 +263,14 @@ function finish(){
   }
   $("wrongWrap").hidden = missed.length === 0;
   $("retryWrong").hidden = missed.length === 0;
-  const box = $("wrongCards"); box.innerHTML = "";
-  missed.forEach(x => {
-    const a = x.a;
-    const q = DATA.questions[a ? a.qi : order[x.k]];
-    const opts = q.type === "tf" ? ["صح","خطأ"] : q.options;
-    const div = document.createElement("div");
-    div.className = "wcard";
-    div.innerHTML =
-      '<div class="wq">' + q.q + '</div>' +
-      '<div class="row mine"><em>إجابتك:</em> ' + (a ? opts[a.chosen] : "ماتجاوبتش") + '</div>' +
-      '<div class="row right"><em>الصح:</em> ' + opts[q.a] + '</div>' +
-      (q.note ? '<div class="wnote">' + q.note + '</div>' : '');
-    box.appendChild(div);
-  });
+  renderWrongCards(missed, $("wrongCards"));
 
+  pushState({ s: "pick" });
   show("s-result");
+  saveAttempt({
+    t: Date.now(), section: sectionName, score: score, total: total,
+    wrong: missed.map(x => ({ q: x.a ? x.a.qi : order[x.k], c: x.a ? x.a.chosen : -1 }))
+  });
   submitResult(missed);
 }
 
