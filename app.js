@@ -119,34 +119,44 @@ function finish(){
   else { verdict = "محتاج مذاكرة 📚"; sub = "ارجع للملزمة، وبعدين امتحن نفسك تاني."; }
   $("verdict").innerHTML = verdict + "<small>" + sub + "</small>";
 
-  const wrongs = answers.filter(a => a && a.correct === false);
-  $("wrongWrap").hidden = wrongs.length === 0;
-  $("retryWrong").hidden = wrongs.length === 0;
+  const missed = answers.map((a, k) => ({ a: a, k: k })).filter(x => !x.a || x.a.correct === false);
+  const empty = answers.filter(a => a === null).length;
+  const early = $("earlyNote");
+  if(empty > 0){
+    early.hidden = false;
+    early.textContent = "سلّمت قبل ما تخلّص — " + arNum(empty) + " سؤال فاضي (اتحسبوا غلط).";
+  } else {
+    early.hidden = true; early.textContent = "";
+  }
+  $("wrongWrap").hidden = missed.length === 0;
+  $("retryWrong").hidden = missed.length === 0;
   const box = $("wrongCards"); box.innerHTML = "";
-  wrongs.forEach(a => {
-    const q = DATA.questions[a.qi];
+  missed.forEach(x => {
+    const a = x.a;
+    const q = DATA.questions[a ? a.qi : order[x.k]];
     const opts = q.type === "tf" ? ["صح","خطأ"] : q.options;
     const div = document.createElement("div");
     div.className = "wcard";
     div.innerHTML =
       '<div class="wq">' + q.q + '</div>' +
-      '<div class="row mine"><em>إجابتك:</em> ' + opts[a.chosen] + '</div>' +
+      '<div class="row mine"><em>إجابتك:</em> ' + (a ? opts[a.chosen] : "ماتجاوبتش") + '</div>' +
       '<div class="row right"><em>الصح:</em> ' + opts[q.a] + '</div>' +
       (q.note ? '<div class="wnote">' + q.note + '</div>' : '');
     box.appendChild(div);
   });
 
   show("s-result");
-  submitResult(wrongs);
+  submitResult(missed);
 }
 
 /* ---------- submit to the form ---------- */
-function fmtWrong(wrongs){
-  return wrongs.map(a => {
-    const q = DATA.questions[a.qi];
+function fmtWrong(missed){
+  return missed.map(x => {
+    const a = x.a;
+    const q = DATA.questions[a ? a.qi : order[x.k]];
     const opts = q.type === "tf" ? ["صح","خطأ"] : q.options;
     const clean = q.q.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-    return "• " + clean + " | إجابتك: " + opts[a.chosen] + " | الصح: " + opts[q.a];
+    return "• " + clean + " | إجابتك: " + (a ? opts[a.chosen] : "ماتجاوبتش") + " | الصح: " + opts[q.a];
   }).join("\n");
 }
 
@@ -173,21 +183,19 @@ function postResult(wrongs){
   }).then(() => true).catch(() => false);
 }
 
-function submitResult(wrongs){
+function submitResult(missed){
   const msg = $("savedMsg");
-  if(!FORM.action){ msg.textContent = ""; return; }
-  msg.className = "saved"; msg.textContent = "بيتسجل نتيجتك…";
-  postResult(wrongs).then(ok => {
-    if(ok){ msg.className = "saved"; msg.textContent = "اتسجلت نتيجتك ✓"; }
-    else {
-      msg.className = "saved warn";
-      msg.innerHTML = 'النتيجة ماتسجلتش (يمكن النت فصل). <a href="#" id="retrySend">جرّب تبعتها تاني</a>';
-      const r = $("retrySend");
-      if(r) r.addEventListener("click", (e) => {
-        e.preventDefault();
-        submitResult(answers.filter(a => a && a.correct === false));
-      });
-    }
+  msg.hidden = true; msg.textContent = "";
+  if(!FORM.action) return;
+  postResult(missed).then(ok => {
+    if(ok) return;
+    msg.hidden = false;
+    msg.innerHTML = 'النتيجة ماتسجلتش (يمكن النت فصل). <a href="#" id="retrySend">جرّب تبعتها تاني</a>';
+    const r = $("retrySend");
+    if(r) r.addEventListener("click", (e) => {
+      e.preventDefault();
+      submitResult(answers.map((a, k) => ({ a: a, k: k })).filter(x => !x.a || x.a.correct === false));
+    });
   });
 }
 
@@ -207,8 +215,12 @@ $("loginForm").addEventListener("submit", (e) => {
 
 $("retryAll").addEventListener("click", () => startQuiz());
 $("retryWrong").addEventListener("click", () => {
-  const wrongIdx = answers.filter(a => a && a.correct === false).map(a => a.qi);
+  const wrongIdx = answers.map((a, k) => ({ a: a, k: k })).filter(x => !x.a || x.a.correct === false).map(x => x.a ? x.a.qi : order[x.k]);
   if(wrongIdx.length) startQuiz(wrongIdx);
+});
+$("submitNowBtn").addEventListener("click", () => {
+  const left = answers.filter(a => a === null).length;
+  if(confirm("تسلّم الامتحان دلوقتي؟ " + arNum(left) + " سؤال لسه فاضي وهيحصوا غلط.")) finish();
 });
 $("changeUser").addEventListener("click", () => {
   $("who").hidden = true;
