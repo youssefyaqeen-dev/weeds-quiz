@@ -53,7 +53,8 @@
         </div>
         <button class="btn primary" id="nextBtn" hidden>السؤال اللي بعده</button>
       </div>
-      <button class="btn ghost small" id="quitBtn" style="margin-top:12px">اقفل الامتحان</button>
+      <button class="btn primary" id="submitNowBtn" style="margin-top:12px">تسليم الامتحان</button>
+      <button class="btn ghost small" id="quitBtn" style="margin-top:10px">اقفل الامتحان</button>
     </section>
 
     <!-- result -->
@@ -63,7 +64,8 @@
           <div class="ring" id="ring"><div class="in"><b id="pct">0%</b><span id="frac">0 / 0</span></div></div>
           <div class="verdict" id="verdict"></div>
         </div>
-        <div class="saved" id="savedMsg"></div>
+        <div class="early" id="earlyNote" hidden></div>
+        <div class="saved warn" id="savedMsg" hidden></div>
         <button class="btn primary" id="retryWrong" hidden>امتحن نفسك في الأخطاء بس</button>
         <button class="btn ghost" id="retryAll">أعد الامتحان من الأول</button>
         <button class="btn ghost small" id="changeUser">تغيير الاسم والرقم</button>
