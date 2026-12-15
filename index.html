@@ -7,7 +7,7 @@
 <meta name="description" content="امتحان الحشائش التفاعلي — أسئلة اختيار من متعدد وصح/خطأ مع تصحيح فوري">
 <title>امتحان الحشائش</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -39,6 +39,10 @@
     <section id="s-pick" class="card" hidden>
       <h2>اختار القسم</h2>
       <p class="lead">امتحن نفسك في حشيشة واحدة، أو خد الامتحان كامل.</p>
+      <div id="histWrap" hidden>
+        <h3 class="h3">محاولاتك السابقة</h3>
+        <div id="histList" class="picklist"></div>
+      </div>
       <div id="pickList" class="picklist"></div>
     </section>
 
@@ -88,7 +92,7 @@
   <footer>ذاكر من ملزمة الدكتور — الامتحان بكرة ١١ الصبح في مدرج ٣ محاصيل</footer>
 </div>
 
-<script src="questions.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="questions.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
