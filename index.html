@@ -35,6 +35,13 @@
       </form>
     </section>
 
+    <!-- section picker -->
+    <section id="s-pick" class="card" hidden>
+      <h2>اختار القسم</h2>
+      <p class="lead">امتحن نفسك في حشيشة واحدة، أو خد الامتحان كامل.</p>
+      <div id="pickList" class="picklist"></div>
+    </section>
+
     <!-- quiz -->
     <section id="s-quiz" hidden>
       <div class="stats">
@@ -63,6 +70,7 @@
         <div class="scorebox">
           <div class="ring" id="ring"><div class="in"><b id="pct">0%</b><span id="frac">0 / 0</span></div></div>
           <div class="verdict" id="verdict"></div>
+          <div class="secname" id="secName"></div>
         </div>
         <div class="early" id="earlyNote" hidden></div>
         <div class="saved warn" id="savedMsg" hidden></div>
