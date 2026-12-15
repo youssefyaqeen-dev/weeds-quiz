@@ -150,17 +150,7 @@ function finish(){
 }
 
 /* ---------- submit to the form ---------- */
-function fmtWrong(missed){
-  return missed.map(x => {
-    const a = x.a;
-    const q = DATA.questions[a ? a.qi : order[x.k]];
-    const opts = q.type === "tf" ? ["صح","خطأ"] : q.options;
-    const clean = q.q.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-    return "• " + clean + " | إجابتك: " + (a ? opts[a.chosen] : "ماتجاوبتش") + " | الصح: " + opts[q.a];
-  }).join("\n");
-}
-
-function postResult(wrongs){
+function postResult(missed){
   if(!FORM.action) return Promise.resolve(false);
   const digits = user.phone;
   const phone = (digits.length === 11 && digits.charAt(0) === "0")
@@ -169,11 +159,7 @@ function postResult(wrongs){
   const payload = {
     name: user.name,
     phone: phone,
-    score: score,
-    total: order.length,
-    percent: Math.round(score / order.length * 100),
-    wrong: fmtWrong(wrongs).slice(0, 4000),
-    time: new Date().toLocaleString("en-GB", { timeZone: "Africa/Cairo" })
+    score: arNum(score) + " من " + arNum(order.length)
   };
   return fetch(FORM.action, {
     method: "POST",
