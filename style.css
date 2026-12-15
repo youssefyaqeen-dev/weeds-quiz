@@ -107,6 +107,8 @@
   .wcard .wnote{font-size:.85rem;color:var(--muted);margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
   .saved{font-size:.82rem;color:var(--muted);text-align:center;margin-top:12px;min-height:1.2em}
   .saved.warn{color:var(--amber)}
+  .early{font-size:.86rem;color:var(--amber);text-align:center;margin:12px 0 0}
+  #submitNowBtn{margin-top:12px}
 
   footer{text-align:center;font-size:.75rem;color:#8ba09b;padding:16px 0 4px}
   @media (min-width:520px){ body{font-size:18px} .qtext{font-size:1.2rem} }
