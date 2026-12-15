@@ -29,6 +29,14 @@
         box-shadow:0 6px 20px rgba(18,33,31,.06)}
   h2{font-size:1.25rem;margin:0 0 6px;font-weight:800}
   .lead{color:var(--muted);font-size:.95rem;margin:0 0 16px}
+  .picklist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .pickrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:1rem;color:var(--ink);cursor:pointer;text-align:start}
+  .pickrow:active{background:#f2f7f5}
+  .pickrow.all{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+  .pickrow.all .pcount{color:#e6fffa}
+  .pname{font-weight:600}
+  .pcount{color:var(--muted);font-size:.85rem;white-space:nowrap}
+  .secname{font-size:.85rem;color:var(--muted);margin-top:6px;text-align:center}
 
   label{display:block;font-weight:700;font-size:.95rem;margin:14px 0 6px}
   input[type=text],input[type=tel]{
