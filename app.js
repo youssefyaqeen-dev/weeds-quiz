@@ -22,7 +22,7 @@ function saveUser(u){ try{ localStorage.setItem(LS_KEY, JSON.stringify(u)); }cat
 
 /* ---------- screens ---------- */
 function show(id){
-  ["s-login","s-quiz","s-result"].forEach(s => $(s).hidden = (s !== id));
+  ["s-login","s-pick","s-quiz","s-result"].forEach(s => $(s).hidden = (s !== id));
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 
@@ -32,8 +32,44 @@ function shuffle(a){
   return a;
 }
 
-function startQuiz(indices){
-  order = indices ? shuffle(indices.slice()) : shuffle(DATA.questions.map((_,i)=>i));
+let sectionName = "الامتحان كامل";
+let lastIdx = null;
+
+function sectionCounts(){
+  const c = {};
+  (DATA.sections || []).forEach(s => c[s] = 0);
+  DATA.questions.forEach(q => { if(q.sec) c[q.sec] = (c[q.sec] || 0) + 1; });
+  return c;
+}
+
+function showPicker(){
+  const counts = sectionCounts();
+  const box = $("pickList"); box.innerHTML = "";
+  const mk = (label, sub, idx) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pickrow" + (idx === null ? " all" : "");
+    b.innerHTML = '<span class="pname">' + label + '</span><span class="pcount">' + sub + '</span>';
+    b.addEventListener("click", () => startQuiz(idx));
+    box.appendChild(b);
+  };
+  mk("الامتحان كامل", arNum(DATA.questions.length) + " سؤال", null);
+  (DATA.sections || []).forEach(name => {
+    const idx = DATA.questions.map((q, i) => q.sec === name ? i : -1).filter(i => i >= 0);
+    if(idx.length) mk(name, arNum(idx.length) + " سؤال", idx);
+  });
+  show("s-pick");
+}
+
+function startQuiz(indices, keepName){
+  if(indices === null || indices === undefined){
+    order = shuffle(DATA.questions.map((_,i)=>i));
+    sectionName = "الامتحان كامل";
+    lastIdx = null;
+  } else {
+    order = shuffle(indices.slice());
+    if(!keepName) sectionName = DATA.questions[order[0]].sec || sectionName;
+    lastIdx = indices.slice();
+  }
   idx = 0; answers = new Array(order.length).fill(null); score = 0; submitted = false;
   $("who").hidden = false; $("who").textContent = user.name;
   show("s-quiz");
@@ -118,6 +154,7 @@ function finish(){
   else if(pct >= 50){ verdict = "مقبول"; sub = "محتاج مراجعة، ابدأ بالأخطاء اللي تحت."; }
   else { verdict = "محتاج مذاكرة 📚"; sub = "ارجع للملزمة، وبعدين امتحن نفسك تاني."; }
   $("verdict").innerHTML = verdict + "<small>" + sub + "</small>";
+  $("secName").textContent = "القسم: " + sectionName;
 
   const missed = answers.map((a, k) => ({ a: a, k: k })).filter(x => !x.a || x.a.correct === false);
   const empty = answers.filter(a => a === null).length;
@@ -159,7 +196,7 @@ function postResult(missed){
   const payload = {
     name: user.name,
     phone: phone,
-    score: arNum(score) + " من " + arNum(order.length)
+    score: arNum(score) + " من " + arNum(order.length) + " — " + sectionName
   };
   return fetch(FORM.action, {
     method: "POST",
@@ -196,13 +233,14 @@ $("loginForm").addEventListener("submit", (e) => {
   err.className = "err";
   user = { name: name, phone: phone };
   saveUser(user);
-  startQuiz();
+  $("who").hidden = false; $("who").textContent = user.name;
+  showPicker();
 });
 
-$("retryAll").addEventListener("click", () => startQuiz());
+$("retryAll").addEventListener("click", () => startQuiz(lastIdx, true));
 $("retryWrong").addEventListener("click", () => {
   const wrongIdx = answers.map((a, k) => ({ a: a, k: k })).filter(x => !x.a || x.a.correct === false).map(x => x.a ? x.a.qi : order[x.k]);
-  if(wrongIdx.length) startQuiz(wrongIdx);
+  if(wrongIdx.length) startQuiz(wrongIdx, true);
 });
 $("submitNowBtn").addEventListener("click", () => {
   const left = answers.filter(a => a === null).length;
