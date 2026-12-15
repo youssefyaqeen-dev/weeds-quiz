@@ -70,13 +70,17 @@ function showPicker(){
     const b = document.createElement("button");
     b.type = "button"; b.className = "pickrow" + (cls ? " " + cls : "");
     b.innerHTML = '<span class="pname">' + label + '</span><span class="pcount">' + sub + '</span>';
-    b.addEventListener("click", () => startQuiz(idx));
+    b.addEventListener("click", () => {
+      if(idx === "__practical__") startPracticalExam();
+      else startQuiz(idx);
+    });
     box.appendChild(b);
   };
   const all = DATA.questions.length;
   const weeds = idxOf(q => q.sec !== GENERAL_SEC);
   const gen = idxOf(q => q.sec === GENERAL_SEC);
-  mk("الامتحان كامل", arNum(all) + " سؤال", null, "all");
+  mk("امتحان عملي محاكي", "10 صح/خطأ + 20 اختر", "__practical__", "all");
+  mk("كل الأسئلة", arNum(all) + " سؤال", null);
   if(weeds.length) mk("كل الحشائش", arNum(weeds.length) + " سؤال", weeds);
   if(gen.length) mk("المصطلحات والمبيدات", arNum(gen.length) + " سؤال", gen);
   (DATA.sections || []).forEach(name => {
@@ -154,6 +158,15 @@ function showReview(rec){
   renderWrongCards(missed, $("wrongCards"));
   show("s-result");
   posted = true;
+}
+
+function startPracticalExam(){
+  const tf = shuffle(idxOf(q => q.type === "tf").slice());
+  const mcq = shuffle(idxOf(q => q.type === "mcq").slice());
+  const chosen = tf.slice(0, 10).concat(mcq.slice(0, 20));
+  const mixed = shuffle(chosen);
+  startQuiz(mixed, true);
+  sectionName = "امتحان عملي محاكي";
 }
 
 function startQuiz(indices, keepName){
