@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="امتحان الحشائش التفاعلي — أسئلة اختيار من متعدد وصح/خطأ مع تصحيح فوري">
+<title>امتحان الحشائش</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🌿</div>
+    <div class="titles">
+      <h1>امتحان الحشائش — عملي وشفوي</h1>
+      <p>كلية الزراعة · فرقة ثالثة · <span id="qcount">54</span> سؤال</p>
+    </div>
+    <div class="who" id="who" hidden></div>
+  </header>
+
+  <main>
+    <!-- login -->
+    <section id="s-login" class="card">
+      <h2>ادخل بياناتك الأول</h2>
+      <p class="lead">الاسم ورقم الفون بيتسجلوا مع نتيجتك، والامتحان مسموح تدخله أكتر من مرة.</p>
+      <form id="loginForm" novalidate>
+        <label for="name">الاسم</label>
+        <input id="name" type="text" inputmode="text" autocomplete="name" placeholder="اكتب اسمك" maxlength="60" required>
+        <label for="phone">رقم الفون</label>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="15" required>
+        <div class="notice">
+          <b>خد بالك قبل ما تكتب:</b> الاسم ورقم الفون والدرجة بيتسجّلوا وبيتبعتوا لصاحب الامتحان (يوسف إبراهيم)، عشان يعرف مين دخل ودرجته كام. متكتبش بيانات حد غيرك.
+        </div>
+        <p class="err" id="loginErr"></p>
+        <button class="btn primary" type="submit">ابدأ الامتحان</button>
+      </form>
+    </section>
+
+    <!-- quiz -->
+    <section id="s-quiz" hidden>
+      <div class="stats">
+        <div class="stat"><span class="k" id="statScore">0</span><span class="v">صح</span></div>
+        <div class="stat"><span class="k" id="statWrong">0</span><span class="v">غلط</span></div>
+        <div class="stat"><span class="k" id="statLeft">0</span><span class="v">فاضل</span></div>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="card">
+        <div class="qnum" id="qnum">سؤال ١ من ٥٤</div>
+        <p class="qtext" id="qtext"></p>
+        <div class="opts" id="opts"></div>
+        <div class="fb" id="fb">
+          <div class="head" id="fbHead"></div>
+          <div class="note" id="fbNote"></div>
+        </div>
+        <button class="btn primary" id="nextBtn" hidden>السؤال اللي بعده</button>
+      </div>
+      <button class="btn ghost small" id="quitBtn" style="margin-top:12px">اقفل الامتحان</button>
+    </section>
+
+    <!-- result -->
+    <section id="s-result" hidden>
+      <div class="card">
+        <div class="scorebox">
+          <div class="ring" id="ring"><div class="in"><b id="pct">0%</b><span id="frac">0 / 0</span></div></div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+        <div class="saved" id="savedMsg"></div>
+        <button class="btn primary" id="retryWrong" hidden>امتحن نفسك في الأخطاء بس</button>
+        <button class="btn ghost" id="retryAll">أعد الامتحان من الأول</button>
+        <button class="btn ghost small" id="changeUser">تغيير الاسم والرقم</button>
+      </div>
+      <div class="wronglist" id="wrongWrap" hidden>
+        <h3>الأخطاء — راجعها قبل الامتحان</h3>
+        <div id="wrongCards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>ذاكر من ملزمة الدكتور — الامتحان بكرة ١١ الصبح في مدرج ٣ محاصيل</footer>
+</div>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
