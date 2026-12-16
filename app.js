@@ -74,6 +74,7 @@ function showPicker(){
       if(idx === "__practical__") startPracticalExam();
       else if(idx === "__first10__") startFirst10();
       else if(idx === "__alt10__") startAlt10();
+      else if(idx === "__rest10__") startRest10();
       else startQuiz(idx);
     });
     box.appendChild(b);
@@ -81,6 +82,7 @@ function showPicker(){
   const all = TOTAL;
   const weeds = idxOf(q => q.sec !== GENERAL_SEC);
   const gen = idxOf(q => q.sec === GENERAL_SEC);
+  mk("ميكس باقي الحشائش", "١٠ أسئلة عشوائية من الحشائش التانية", "__rest10__", "all");
   mk("ميكس بصيغة تانية", "١٠ أسئلة جديدة — مش اللي حليتها", "__alt10__", "all");
   mk("ميكس أول ١٠ حشائش", "١٠ أسئلة عشوائية لحد الملوخية", "__first10__", "all");
   mk("امتحان عملي محاكي", "10 صح/خطأ + 20 اختر", "__practical__", "all");
@@ -374,9 +376,18 @@ $("quitBtn").addEventListener("click", () => {
 /* ---------- extra practice bank (different phrasing) ---------- */
 const ALT_START = DATA.questions.length;
 if (typeof ALT_QUESTIONS !== "undefined") { ALT_QUESTIONS.forEach(q => DATA.questions.push(q)); }
+function startRest10(){
+  const names = (DATA.sections || []).slice(10, 20);
+  const pool = idxOf(q => names.indexOf(q.sec) !== -1);
+  const mixed = shuffle(pool.slice()).slice(0, 10);
+  startQuiz(mixed, true);
+  sectionName = "ميكس باقي الحشائش";
+}
+
 function startAlt10(){
+  const first = (DATA.sections || []).slice(0, 10);
   const pool = [];
-  for (let i = ALT_START; i < DATA.questions.length; i++) pool.push(i);
+  for (let i = ALT_START; i < DATA.questions.length; i++) if (first.indexOf(DATA.questions[i].sec) !== -1) pool.push(i);
   const mixed = shuffle(pool).slice(0, 10);
   startQuiz(mixed, true);
   sectionName = "ميكس بصيغة تانية";
