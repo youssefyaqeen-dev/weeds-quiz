@@ -82,7 +82,7 @@ function showPicker(){
   const all = TOTAL;
   const weeds = idxOf(q => q.sec !== GENERAL_SEC);
   const gen = idxOf(q => q.sec === GENERAL_SEC);
-  mk("ميكس باقي الحشائش", "١٠ أسئلة عشوائية من الحشائش التانية", "__rest10__", "all");
+  mk("ميكس تاني ١٠ حشائش", "١٠ أسئلة عشوائية من الحشائش التانية", "__rest10__", "all");
   mk("ميكس بصيغة تانية", "١٠ أسئلة جديدة — مش اللي حليتها", "__alt10__", "all");
   mk("ميكس أول ١٠ حشائش", "١٠ أسئلة عشوائية لحد الملوخية", "__first10__", "all");
   mk("امتحان عملي محاكي", "10 صح/خطأ + 20 اختر", "__practical__", "all");
@@ -381,7 +381,7 @@ function startRest10(){
   const pool = idxOf(q => names.indexOf(q.sec) !== -1);
   const mixed = shuffle(pool.slice()).slice(0, 10);
   startQuiz(mixed, true);
-  sectionName = "ميكس باقي الحشائش";
+  sectionName = "ميكس تاني ١٠ حشائش";
 }
 
 function startAlt10(){
