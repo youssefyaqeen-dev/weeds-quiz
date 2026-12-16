@@ -72,6 +72,7 @@ function showPicker(){
     b.innerHTML = '<span class="pname">' + label + '</span><span class="pcount">' + sub + '</span>';
     b.addEventListener("click", () => {
       if(idx === "__practical__") startPracticalExam();
+      else if(idx === "__first10__") startFirst10();
       else startQuiz(idx);
     });
     box.appendChild(b);
@@ -79,6 +80,7 @@ function showPicker(){
   const all = DATA.questions.length;
   const weeds = idxOf(q => q.sec !== GENERAL_SEC);
   const gen = idxOf(q => q.sec === GENERAL_SEC);
+  mk("ميكس أول ١٠ حشائش", "١٠ أسئلة عشوائية لحد الملوخية", "__first10__", "all");
   mk("امتحان عملي محاكي", "10 صح/خطأ + 20 اختر", "__practical__", "all");
   mk("كل الأسئلة", arNum(all) + " سؤال", null);
   if(weeds.length) mk("كل الحشائش", arNum(weeds.length) + " سؤال", weeds);
@@ -167,6 +169,14 @@ function startPracticalExam(){
   const mixed = shuffle(chosen);
   startQuiz(mixed, true);
   sectionName = "امتحان عملي محاكي";
+}
+
+function startFirst10(){
+  const names = (DATA.sections || []).slice(0, 10);
+  const pool = idxOf(q => names.indexOf(q.sec) !== -1);
+  const mixed = shuffle(pool.slice()).slice(0, 10);
+  startQuiz(mixed, true);
+  sectionName = "ميكس أول ١٠ حشائش";
 }
 
 function startQuiz(indices, keepName){
